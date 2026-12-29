@@ -1,0 +1,4 @@
+# cargo-fuzz writes its build output and its corpus here.
+/target
+/corpus
+/artifacts

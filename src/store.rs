@@ -298,6 +298,19 @@ pub enum Event<P> {
 /// The agent that folded rooms are attributed to.
 pub const FOLD_ORIGIN: &str = "servo-mind:fold";
 
+/// The most ticks one [`advance`](Store::advance) call may apply.
+///
+/// Every tick is one [`Event::Tick`] in the log, so a tick count is also a
+/// promise about how much memory the call will use and how long it will run.
+/// This bound keeps a single call finite: a caller that needs more idle time
+/// than this advances in more than one call, or uses
+/// [`try_advance`](Store::try_advance) to find out before it starts.
+///
+/// The value sits far above any sensible use of idle time — the crate's own
+/// examples advance by at most tens of thousands of ticks — and far below
+/// the point where one call would exhaust memory.
+pub const MAX_ADVANCE_TICKS: u64 = 1_000_000;
+
 /// Where a foreign agent comes from: its name and store of origin.
 ///
 /// An imported tile's origin is registered under `"<origin>@<node>"` so it
@@ -963,10 +976,44 @@ impl<P: Clone + PartialEq> Store<P> {
     /// pause exactly. A tick is also the unit for making a store forget
     /// faster than its event rate: a store that wants to re-rank tiles on its
     /// last fifty outcomes can call `advance(1)` after each outcome.
+    ///
+    /// The call is bounded: it applies at most [`MAX_ADVANCE_TICKS`] ticks,
+    /// because each tick is also an event in the log. A caller that needs
+    /// more idle time than that advances in more than one call.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `ticks` is larger than [`MAX_ADVANCE_TICKS`]. The panic
+    /// is deliberate and immediate: an unbounded count would otherwise grow
+    /// the log without limit and never return. Use
+    /// [`try_advance`](Self::try_advance) when the count comes from
+    /// outside the program and a report is better than a panic.
     pub fn advance(&mut self, ticks: u64) {
+        assert!(
+            ticks <= MAX_ADVANCE_TICKS,
+            "advance({ticks}) is above the maximum of {MAX_ADVANCE_TICKS} ticks"
+        );
         for _ in 0..ticks {
             self.apply(Event::Tick);
         }
+    }
+
+    /// Lets `ticks` of idle time pass, if the count is within bounds.
+    ///
+    /// This is the bounded version of [`advance`](Self::advance): it checks
+    /// the count first and reports an over-large one instead of panicking.
+    /// A count within bounds behaves exactly as `advance` does.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err` with a short reason if `ticks` is larger than
+    /// [`MAX_ADVANCE_TICKS`]. The store is left untouched in that case.
+    pub fn try_advance(&mut self, ticks: u64) -> core::result::Result<(), &'static str> {
+        if ticks > MAX_ADVANCE_TICKS {
+            return Err("ticks are above the maximum advance");
+        }
+        self.advance(ticks);
+        Ok(())
     }
 
     /// Replaces the store's parameters.
