@@ -33,7 +33,10 @@ jobs:
           meta=$(cargo metadata --no-deps --format-version 1)
           name=$(jq -r '.packages[0].name' <<< "$meta")
           version=$(jq -r '.packages[0].version' <<< "$meta")
-          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+          # crates.io answers curl's default User-Agent with an empty 403, which
+          # would read as "not published"; send one it accepts.
+          status=$(curl --silent --show-error --user-agent 'servo-mind-rs release workflow' \
+            --output /dev/null --write-out '%{http_code}' \
             "https://crates.io/api/v1/crates/${name}/${version}")
           echo "::notice::${name} v${version} on crates.io: HTTP ${status}"
           if [ "$status" = "200" ]; then
