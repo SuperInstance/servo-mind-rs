@@ -7,6 +7,20 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+  - package-ecosystem: cargo
+    directory: /templates/knowledge-cli
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        dependency-type: development
+  - package-ecosystem: cargo
+    directory: /templates/router-agent
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        dependency-type: development
   - package-ecosystem: github-actions
     directory: /
     schedule:

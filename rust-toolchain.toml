@@ -1,0 +1,7 @@
+# The Rust toolchain this repository is developed and tested with.
+#
+# The file also applies inside CI: rustup prefers it over the default
+# toolchain a job installs, so a job that needs a different version has to
+# name it on the command line (see the MSRV job in .github/workflows/ci.yml).
+[toolchain]
+channel = "stable"
