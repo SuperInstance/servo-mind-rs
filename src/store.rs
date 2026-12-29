@@ -548,10 +548,13 @@ impl<P> Store<P> {
     /// before a tile whose record is poor and after one whose record is good.
     /// Ties are broken by identifier, so the order is deterministic.
     ///
-    /// A short record can outrank a long one: four wins from four uses beat
-    /// 180 wins from 200. Exploration and evaporation bound the cost of that,
-    /// and an application that wants a more conservative order can sort the
-    /// result by [`Tile::lower_bound`] itself.
+    /// A short, fresh record can outrank a long, stale one: each tile's
+    /// evidence fades with its own age, so a 180-win record nobody has used
+    /// for a few hundred ticks sinks toward the neutral prior while a fresh
+    /// four-of-four stays high. At equal fade the long record always wins
+    /// (181/202 beats 5/6). Exploration bounds the cost of fresh tiles
+    /// getting their turn, and an application that wants a more conservative
+    /// order can sort the result by [`Tile::lower_bound`] itself.
     #[must_use]
     pub fn candidates(&self, job: &str, scope: ScopeId) -> Vec<&Tile<P>> {
         let retention = self.params.retention;

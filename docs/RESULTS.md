@@ -222,9 +222,11 @@ and each one changed the crate.
    models. The router also keeps a model the sweep just discredited out of
    its catalog for 500 requests: re-admitting it at once is a rediscovery
    with a clean record, and the router handed it the traffic straight back.
-3. **A lucky start can outrank a long record, and the crate keeps that
-   property on purpose.** Ranked by success rate, a model with four wins
-   from four uses goes ahead of the best model's 180 wins and 20 losses.
+3. **A lucky start can outrank a stale record, and the crate keeps that
+   property on purpose.** Ranked by its faded success rate, a fresh model
+   with four wins from four uses can go ahead of a 180-and-20 model nobody
+   has consulted in a while, because each record fades with its own age.
+   (At equal fade the long record wins: 181/202 against 5/6.)
    That cost the router eleven points before the outage, most of it while
    the records were still shallow: the small model, the cheapest and the
    worst, kept winning its early explorations. The obvious fix,
