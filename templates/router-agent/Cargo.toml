@@ -1,0 +1,14 @@
+[package]
+name = "router-agent"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A model router that re-routes when a provider degrades, built on servo-mind."
+license = "MIT"
+publish = false
+
+[dependencies]
+servo-mind = { path = "../.." }
+
+[lints.rust]
+unsafe_code = "forbid"

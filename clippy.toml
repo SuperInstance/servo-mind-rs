@@ -1,0 +1,5 @@
+# Tests, benchmarks, and examples are allowed to assert with `expect`, `unwrap`,
+# and `panic!`: a failed assertion there is the report. Library code is not.
+allow-expect-in-tests = true
+allow-unwrap-in-tests = true
+allow-panic-in-tests = true

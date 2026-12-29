@@ -1,0 +1,8 @@
+/target/
+**/*.rs.bk
+Cargo.lock
+# Criterion stores its baselines next to the benchmarks; they are machine-specific.
+/criterion/
+# Proptest writes failing cases here; fix the bug, then delete them.
+**/proptest-regressions/
+/book/book/

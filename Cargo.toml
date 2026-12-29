@@ -1,0 +1,79 @@
+[package]
+name = "servo-mind"
+authors = ["Casey DiGennaro"]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Self-tuning belief store for agents: claims must disprove or extend what exists, and evidence fades when unused"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/SuperInstance/servo-mind-rs"
+documentation = "https://docs.rs/servo-mind"
+keywords = ["agents", "belief-revision", "feedback", "knowledge-base", "no-std"]
+categories = ["algorithms", "data-structures", "no-std", "science", "development-tools"]
+exclude = [
+    "/.github/",
+    "/.gitignore",
+    "/deny.toml",
+    "/clippy.toml",
+    "/rustfmt.toml",
+  "/book/book",
+  "/templates",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+serde = { version = "1.0", optional = true, default-features = false, features = ["derive", "alloc"] }
+
+[dev-dependencies]
+proptest = "1.12"
+criterion = { version = "0.8", default-features = false }
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[lib]
+name = "servo_mind"
+
+[[example]]
+name = "persistence"
+required-features = ["serde"]
+
+[[bench]]
+name = "store"
+harness = false
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+macro_use_extern_crate = "warn"
+meta_variable_misuse = "warn"
+non_ascii_idents = "warn"
+unreachable_pub = "warn"
+unused_lifetimes = "warn"
+unused_macro_rules = "warn"
+unused_crate_dependencies = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(docsrs)'] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+undocumented_unsafe_blocks = "deny"
+# Counting outcomes and ticks in `f64` arithmetic is the whole point of the
+# statistics module; the narrowing conversions there are deliberate.
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+module_name_repetitions = "allow"

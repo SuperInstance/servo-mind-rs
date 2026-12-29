@@ -1,0 +1,13 @@
+[book]
+title = "The servo-mind Tutorial"
+description = "Build an agent that learns which of its own ideas work: a step-by-step guide to the servo-mind crate."
+authors = ["Casey DiGennaro"]
+language = "en"
+src = "src"
+
+[rust]
+edition = "2024"
+
+[output.html]
+default-theme = "rust"
+git-repository-url = "https://github.com/SuperInstance/servo-mind-rs"

@@ -1,0 +1,15 @@
+[package]
+name = "knowledge-cli"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "A command-line recipe store that keeps what works, built on servo-mind."
+license = "MIT"
+publish = false
+
+[dependencies]
+servo-mind = { path = "../..", features = ["serde"] }
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+
+[lints.rust]
+unsafe_code = "forbid"
