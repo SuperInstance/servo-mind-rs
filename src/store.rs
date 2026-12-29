@@ -899,6 +899,19 @@ impl<P: Clone + PartialEq> Store<P> {
         Ok(scope)
     }
 
+    /// The scope a path names, if this store already has every name on it.
+    ///
+    /// Unlike [`scope_from_path`](Self::scope_from_path) this creates
+    /// nothing: a path that is only partly here has no scope to return.
+    pub(crate) fn existing_scope_path(&self, path: &[String]) -> Option<ScopeId> {
+        let mut scope = self.root_scope();
+        for name in path {
+            let key = (Some(scope), name.clone());
+            scope = *self.scope_index.get(&key)?;
+        }
+        Some(scope)
+    }
+
     /// Creates an empty store with the given parameters.
     ///
     /// # Errors
@@ -1053,35 +1066,50 @@ impl<P: Clone + PartialEq> Store<P> {
     pub fn preview(&self, candidate: &Candidate<P>) -> Result<Admission> {
         self.scope_record(candidate.scope)?;
         self.agent_name(candidate.origin)?;
-        if candidate.job.is_empty() {
-            return Ok(Admission::Rejected(Rejection::EmptyJob));
+        Ok(self.verdict(
+            candidate.job(),
+            Some(candidate.scope()),
+            candidate.payload(),
+            candidate.supersedes(),
+        ))
+    }
+
+    /// The gate's verdict on a claim, without asking whether the claim's
+    /// scope and origin exist yet.
+    ///
+    /// A scope of `None` is a room this store has never heard of: it holds
+    /// no tiles, so it is judged as empty. That is what lets an import ask
+    /// the gate before it creates the room a bundle names.
+    pub(crate) fn verdict(
+        &self,
+        job: &str,
+        scope: Option<ScopeId>,
+        payload: &P,
+        supersedes: &[TileId],
+    ) -> Admission {
+        if job.is_empty() {
+            return Admission::Rejected(Rejection::EmptyJob);
         }
-        let active = self.active_in_slot(candidate.job(), candidate.scope());
-        if let Some(existing) = active
-            .iter()
-            .find(|tile| tile.payload() == candidate.payload())
-        {
-            return Ok(Admission::Rejected(Rejection::Restatement {
+        let active: Vec<&Tile<P>> = match scope {
+            Some(scope) => self.active_in_slot(job, scope),
+            None => Vec::new(),
+        };
+        if let Some(existing) = active.iter().find(|tile| tile.payload() == payload) {
+            return Admission::Rejected(Rejection::Restatement {
                 existing: existing.id(),
-            }));
+            });
         }
         let id = TileId::from_raw(self.tiles.len() as u64);
         let mut cited: Vec<TileId> = Vec::new();
-        for cited_id in &candidate.supersedes {
+        for cited_id in supersedes {
             let Some(tile) = self.get(*cited_id) else {
-                return Ok(Admission::Rejected(Rejection::UnknownCitation {
-                    cited: *cited_id,
-                }));
+                return Admission::Rejected(Rejection::UnknownCitation { cited: *cited_id });
             };
             if !tile.is_active() {
-                return Ok(Admission::Rejected(Rejection::StaleCitation {
-                    cited: *cited_id,
-                }));
+                return Admission::Rejected(Rejection::StaleCitation { cited: *cited_id });
             }
-            if tile.job != candidate.job() || tile.scope != candidate.scope() {
-                return Ok(Admission::Rejected(Rejection::ForeignCitation {
-                    cited: *cited_id,
-                }));
+            if tile.job != job || Some(tile.scope) != scope {
+                return Admission::Rejected(Rejection::ForeignCitation { cited: *cited_id });
             }
             if !cited.contains(cited_id) {
                 cited.push(*cited_id);
@@ -1090,17 +1118,17 @@ impl<P: Clone + PartialEq> Store<P> {
         let path = if !cited.is_empty() {
             Path::Falsifies(cited)
         } else if let Some(predecessor) =
-            self.dead_in_slot_with(&candidate.job, candidate.scope, &candidate.payload)
+            scope.and_then(|scope| self.dead_in_slot_with(job, scope, payload))
         {
             Path::Rediscovered { predecessor }
         } else if active.is_empty() {
             Path::Vacancy
-        } else if self.seeded_in(&candidate.job, candidate.scope) < self.params.seed_phase {
+        } else if scope.is_some_and(|scope| self.seeded_in(job, scope) < self.params.seed_phase) {
             Path::Seed
         } else {
-            return Ok(Admission::Rejected(Rejection::NoDisproof));
+            return Admission::Rejected(Rejection::NoDisproof);
         };
-        Ok(Admission::Admitted { id, path })
+        Admission::Admitted { id, path }
     }
 
     /// How many tiles have ever been admitted for `job` in `scope`, counted
@@ -1495,6 +1523,9 @@ impl<P: Clone + PartialEq> Store<P> {
                 self.agent_name(*origin).map_err(|_| "unknown agent")?;
                 for cited in supersedes {
                     let index = Self::tile_index(*cited)?;
+                    if index >= self.tiles.len() {
+                        return Err("unknown tile");
+                    }
                     if !self.tiles[index].is_active() {
                         return Err("cited tile is not active");
                     }

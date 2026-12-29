@@ -232,6 +232,22 @@ checkpoint: the store's whole state in two events, valid anywhere the
 events it replaces would have been. Nothing about the store changes, by
 fingerprint; only the history is let go of.
 
+### Durability is the caller's job
+
+The crate does no file I/O at all. It never opens a file, never writes a
+byte, never reads one. It hands back an event log and a way to replay it;
+where that log is kept, and how it is kept safe, belongs to the
+application.
+
+Durability is therefore the caller's responsibility, and it has three
+parts: flushing the bytes to the disk (`fsync`), replacing a file without
+leaving a half-written one behind (write a temporary file beside the
+target, flush it, then rename it over the target), and keeping a backup,
+because a log that is written is a log that can be lost.
+
+`examples/persistence.rs` shows the pattern: a temporary file in the same
+directory, `sync_all`, then a rename.
+
 ## Fleets
 
 [`Store::export`] packs a tile into a [`TileBundle`] with its record and its

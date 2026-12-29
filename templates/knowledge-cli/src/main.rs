@@ -13,7 +13,9 @@
 //! and saves it again. `sweep` also compacts the file.
 
 use std::{
+    ffi::OsStr,
     fs,
+    io::Write,
     path::{Path, PathBuf},
 };
 
@@ -42,8 +44,25 @@ fn load(path: &Path) -> Recipes {
 
 fn save(path: &Path, store: &Recipes) {
     let text = serde_json::to_string_pretty(store.events()).expect("every event serializes");
-    fs::write(path, text)
-        .unwrap_or_else(|error| panic!("cannot write {}: {error}", path.display()));
+    // The log is written to a temporary file in the same directory, flushed
+    // to the disk, and only then renamed over the old one. The rename is
+    // atomic, so a crash leaves the previous log intact rather than half a
+    // new one; the crate itself does no file I/O at all.
+    let mut name = path
+        .file_name()
+        .map_or_else(|| OsStr::new("knowledge").to_os_string(), OsStr::to_os_string);
+    name.push(".tmp");
+    let temporary = path.with_file_name(name);
+    {
+        let mut file = fs::File::create(&temporary)
+            .unwrap_or_else(|error| panic!("cannot create {}: {error}", temporary.display()));
+        file.write_all(text.as_bytes())
+            .unwrap_or_else(|error| panic!("cannot write {}: {error}", temporary.display()));
+        file.sync_all()
+            .unwrap_or_else(|error| panic!("cannot flush {}: {error}", temporary.display()));
+    }
+    fs::rename(&temporary, path)
+        .unwrap_or_else(|error| panic!("cannot replace {}: {error}", path.display()));
 }
 
 fn main() {

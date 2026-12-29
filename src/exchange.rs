@@ -12,10 +12,12 @@
 //! # What the importer does with a bundle
 //!
 //! [`Store::import`] does not trust the bundle, but it does not ignore it
-//! either. It resolves the bundle's scope path (creating rooms it has never
-//! heard of), registers the foreign agent under a name that includes the
-//! exporting store's `node_id`, and then hands the bundle to the same gate
-//! every candidate goes through:
+//! either. It hands the bundle to the same gate every candidate goes
+//! through first, and only a bundle the gate admits changes anything: then,
+//! and only then, the bundle's scope path is resolved (creating rooms it
+//! has never heard of) and the foreign agent is registered under a name
+//! that includes the exporting store's `node_id`. A bundle the gate turns
+//! away changes nothing at all: no room, no agent, no event.
 //!
 //! * **Vacancy, seed, or rediscovery:** the tile is admitted, and the
 //!   bundle's record is added to it. The result is
@@ -75,7 +77,7 @@
 use alloc::{string::String, vec::Vec};
 
 use crate::error::Result;
-use crate::gate::{Path, Rejection};
+use crate::gate::{Admission, Path, Rejection};
 use crate::ids::Lineage;
 use crate::store::{Home, Store};
 use crate::tile::Candidate;
@@ -186,34 +188,49 @@ impl<P: Clone + PartialEq> Store<P> {
     /// Offers a bundle from another store to the gate, and adds its record
     /// to whichever tile the gate settles on.
     ///
-    /// See the [module documentation](self) for the three outcomes. The
-    /// foreign agent is registered as `"<origin>@<node>"`, and any scope on
-    /// the bundle's path that does not exist yet is created.
+    /// See the [module documentation](self) for the three outcomes. A
+    /// bundle the gate admits creates any scope on its path that does not
+    /// exist yet and registers the foreign agent as `"<origin>@<node>"`. A
+    /// bundle the gate turns away changes nothing: the store, its scopes,
+    /// its agents, and its log are exactly as they were.
     ///
     /// # Errors
     ///
     /// Returns an error only if the bundle's scope path cannot be resolved,
     /// which the path scheme rules out for any bundle this crate produced.
     pub fn import(&mut self, bundle: TileBundle<P>) -> Result<ImportOutcome> {
-        let scope = self.scope_from_path(&bundle.scope)?;
-        let agent = self.foreign_agent(Home {
-            origin: bundle.origin,
-            node: bundle.node,
-        });
-        let mut candidate = Candidate::new(bundle.job, scope, agent, bundle.payload);
-        if bundle.pinned {
-            candidate = candidate.pin();
-        }
-        let verdict = self.admit_with_lineage(candidate, Some(bundle.lineage))?;
+        // Ask the gate before changing anything: a bundle the gate turns
+        // away must leave no trace in the store or in its log.
+        let scope = self.existing_scope_path(&bundle.scope);
+        let verdict = self.verdict(&bundle.job, scope, &bundle.payload, &[]);
         match verdict {
-            crate::gate::Admission::Admitted { id, path } => {
-                self.adopt(id, bundle.wins, bundle.losses);
-                Ok(ImportOutcome::Adopted { id, path })
-            }
-            crate::gate::Admission::Rejected(Rejection::Restatement { existing }) => {
+            Admission::Rejected(Rejection::Restatement { existing }) => {
                 Ok(ImportOutcome::Restated { id: existing })
             }
-            crate::gate::Admission::Rejected(reason) => Ok(ImportOutcome::Rejected(reason)),
+            Admission::Rejected(reason) => Ok(ImportOutcome::Rejected(reason)),
+            Admission::Admitted { .. } => {
+                // Only now is anything created: the rooms the bundle names,
+                // and the agent it came from.
+                let scope = self.scope_from_path(&bundle.scope)?;
+                let agent = self.foreign_agent(Home {
+                    origin: bundle.origin,
+                    node: bundle.node,
+                });
+                let mut candidate = Candidate::new(bundle.job, scope, agent, bundle.payload);
+                if bundle.pinned {
+                    candidate = candidate.pin();
+                }
+                match self.admit_with_lineage(candidate, Some(bundle.lineage))? {
+                    Admission::Admitted { id, path } => {
+                        self.adopt(id, bundle.wins, bundle.losses);
+                        Ok(ImportOutcome::Adopted { id, path })
+                    }
+                    Admission::Rejected(Rejection::Restatement { existing }) => {
+                        Ok(ImportOutcome::Restated { id: existing })
+                    }
+                    Admission::Rejected(reason) => Ok(ImportOutcome::Rejected(reason)),
+                }
+            }
         }
     }
 }

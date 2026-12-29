@@ -18,10 +18,34 @@
 
 #[cfg(feature = "serde")]
 use serde as _;
+use std::ffi::OsStr;
 use std::fs;
+use std::io::Write;
+use std::path::Path;
 use {criterion as _, proptest as _};
 
 use servo_mind::{Candidate, Event, Params, Rng, Servo, Store, TileId};
+
+/// Writes `text` to `path` so that a crash cannot leave half a log behind.
+///
+/// The bytes go to a temporary file in the same directory, are flushed to
+/// the disk with `sync_all`, and only then renamed over `path`. The rename
+/// is atomic, so a reader sees either the old log or the new one, never a
+/// mixture of the two.
+fn write_atomically(path: &Path, text: &str) {
+    let mut name = path
+        .file_name()
+        .map_or_else(|| OsStr::new("store").to_os_string(), OsStr::to_os_string);
+    name.push(".tmp");
+    let temporary = path.with_file_name(name);
+    {
+        let mut file = fs::File::create(&temporary).expect("a temporary file beside the log");
+        file.write_all(text.as_bytes())
+            .expect("the bytes are written");
+        file.sync_all().expect("the bytes reach the disk");
+    }
+    fs::rename(&temporary, path).expect("the temporary file replaces the log");
+}
 
 fn main() {
     let path = std::env::temp_dir().join("servo-mind-persistence.json");
@@ -52,8 +76,8 @@ fn main() {
         }
     }
 
-    let before = fs::File::create(&path).expect("a file in the temporary directory");
-    serde_json::to_writer_pretty(before, store.events()).expect("every event serializes");
+    let text = serde_json::to_string_pretty(store.events()).expect("every event serializes");
+    write_atomically(&path, &text);
     let full = fs::metadata(&path).expect("written").len();
     println!(
         "A store after 3,000 requests: {} events, a {} KB file.",
@@ -73,8 +97,8 @@ fn main() {
 
     // Compaction: the same store in two events.
     let replaced = store.compact();
-    serde_json::to_writer_pretty(fs::File::create(&path).expect("overwrite"), store.events())
-        .expect("serializes");
+    let text = serde_json::to_string_pretty(store.events()).expect("every event serializes");
+    write_atomically(&path, &text);
     let compact = fs::metadata(&path).expect("written").len();
     println!(
         "Compaction replaced {replaced} events with {} and shrank the file to {} KB ({}% of its size).",
