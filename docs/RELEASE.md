@@ -19,12 +19,18 @@ upload when it is already there, so tagging a hand-published version is safe.
 
 ## What is left before the workflow can publish
 
-1. Create an environment called `publish` in the repository settings; the
-   `release` workflow runs in it.
-2. On crates.io, open the crate's settings and add the GitHub repository
+The `publish` environment already exists in the repository settings and the
+`release` workflow runs in it. It has no protection rules and no reviewers,
+so any tag pushed to the repository publishes to crates.io without a second
+pair of eyes.
+
+1. On crates.io, open the crate's settings and add the GitHub repository
    `SuperInstance/servo-mind-rs`, the workflow `release.yml` and the
-   environment `publish` as a trusted publisher.
-3. Once a tagged release publishes through the workflow, revoke the token.
+   environment `publish` as a trusted publisher. This is the step that is
+   still missing: until crates.io trusts the workflow, the workflow cannot
+   get a token and the upload fails.
+2. Once a tagged release publishes through the workflow, revoke the token
+   that published `0.2.0` and `0.2.1` by hand.
 
 ## Every release
 
