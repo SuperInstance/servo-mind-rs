@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
+### Fixed
+
+- The quick start in `README.md` asked for `servo-mind = "0.1"`, which does not
+  resolve now that `0.2.0` is on crates.io. It asks for `"0.2"`.
+- `CHANGELOG.md` had lost the heading of the `0.1.0` section and carried two
+  conflicting `[Unreleased]` link definitions.
+
+### Added
+
+- A CI status badge in `README.md`.
+
+### Changed
+
+- The `release` workflow looks the tagged version up on crates.io and skips the
+  upload when it is already published, so tagging a hand-published version
+  cannot fail the workflow.
+- Dependabot no longer proposes updates for the pinned MSRV toolchain, which
+  changes with `rust-version` and not on its own.
+- `docs/RELEASE.md` records how `0.2.0` and `0.2.1` were published and what is
+  left before the workflow can publish on its own.
+
 ## [0.2.0] - 2026-12-29
 
 A release shaped by building real programs on the crate. Every change below
@@ -58,8 +81,7 @@ was found by one of the new examples, the tutorial, or the templates.
 - `Tile` no longer implements `Eq`, because it now holds evaporated evidence
   as floating-point numbers.
 
-[Unreleased]: https://github.com/SuperInstance/servo-mind-rs/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/SuperInstance/servo-mind-rs/compare/v0.1.0...v0.2.0
+## [0.1.0]
 
 ### Added
 
@@ -81,5 +103,7 @@ was found by one of the new examples, the tutorial, or the templates.
 - Property tests, a `no_std` test, and four deterministic simulations that
   test the theory's claims; results are in `docs/RESULTS.md`.
 
-[Unreleased]: https://github.com/SuperInstance/servo-mind-rs/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/SuperInstance/servo-mind-rs/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/SuperInstance/servo-mind-rs/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/SuperInstance/servo-mind-rs/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/SuperInstance/servo-mind-rs/releases/tag/v0.1.0

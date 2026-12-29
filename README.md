@@ -1,5 +1,6 @@
 # servo-mind
 
+[![CI](https://github.com/SuperInstance/servo-mind-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/SuperInstance/servo-mind-rs/actions/workflows/ci.yml)
 [![Crates.io](https://img.shields.io/crates/v/servo-mind.svg)](https://crates.io/crates/servo-mind)
 [![Docs](https://docs.rs/servo-mind/badge.svg)](https://docs.rs/servo-mind)
 [![MSRV](https://img.shields.io/badge/rust-1.88%2B-blue.svg)](https://www.rust-lang.org/)
@@ -33,7 +34,7 @@ together:
 
 ```toml
 [dependencies]
-servo-mind = "0.1"
+servo-mind = "0.2"
 ```
 
 ```rust

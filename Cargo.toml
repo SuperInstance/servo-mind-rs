@@ -1,7 +1,7 @@
 [package]
 name = "servo-mind"
 authors = ["Casey DiGennaro"]
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.88"
 description = "Self-tuning belief store for agents: claims must disprove or extend what exists, and evidence fades when unused"

@@ -11,3 +11,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The MSRV job pins dtolnay/rust-toolchain to the declared rust-version.
+      # Bumping it on its own would stop testing the MSRV, so it changes by
+      # hand, together with rust-version.
+      - dependency-name: dtolnay/rust-toolchain
