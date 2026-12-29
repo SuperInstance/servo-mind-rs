@@ -152,7 +152,7 @@ assert!(store.sweep().is_empty());
 
 ## A custom desire
 
-The built-in [`Hunger`] weighs the three kinds of blind spot. A custom
+The built-in [`Hunger`] weighs the four kinds of blind spot. A custom
 [`Desire`] can do anything with the store: prefer the scope a user is
 working in, ignore tiles that are expensive to test, or zero in on contested
 jobs.

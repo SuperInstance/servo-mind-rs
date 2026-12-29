@@ -18,12 +18,25 @@ jobs:
     # trusted publishing is not configured on crates.io; see docs/RELEASE.md.
     environment: publish
     permissions:
+      # The checkout below clones with this token.
+      contents: read
+      # The crates.io OIDC token is the only other credential this job needs.
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31  # v1
         with:
           toolchain: stable
+      - name: Check that the tag matches the manifest
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          meta=$(cargo metadata --no-deps --format-version 1)
+          version=$(jq -r '.packages[0].version' <<< "$meta")
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match the version in Cargo.toml (${version})"
+            exit 1
+          fi
       - name: Check the package
         run: cargo publish --dry-run
       # A version can be published by hand (the first one has to be) and

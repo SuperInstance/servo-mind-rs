@@ -9,6 +9,11 @@ on:
 env:
   CARGO_TERM_COLOR: always
 
+# These jobs only read the repository. Declaring it keeps a job added later
+# from picking up more of the token by accident.
+permissions:
+  contents: read
+
 jobs:
   lint:
     name: Format and lint
@@ -142,6 +147,19 @@ jobs:
         with:
           toolchain: stable
       - run: cargo bench --no-run --bench store
+
+  # The crates.io package is what users install; it is assembled from this
+  # tree plus the `exclude` list in Cargo.toml. Gate the artifact, not only
+  # the source tree.
+  package:
+    name: Check the package that would be published
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31  # v1
+        with:
+          toolchain: stable
+      - run: cargo publish --dry-run
 
   # The version in Cargo.toml, the changelog heading and the security policy
   # have to agree; a release that moves one and not the others is drift.

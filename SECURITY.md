@@ -29,8 +29,12 @@ default. The kinds of problem that matter here are:
   not have produced itself;
 - a dependency advisory in the `serde` feature.
 
-The first three are exactly what the property tests check
-(`tests/properties.rs`); a failing case with its seed is an ideal report.
+The first two are covered in part by the property tests
+(`tests/properties.rs`): they throw random operations and random identifiers
+at the store and check that the store's *own* log replays. They do not hand a
+crafted log to `Store::replay`; crafted logs are covered by `tests/replay.rs`
+and `tests/zz_replay_guard.rs`. A failing case with its seed is an ideal
+report.
 
 ## Scope
 

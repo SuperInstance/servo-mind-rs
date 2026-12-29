@@ -40,7 +40,7 @@
 //!
 //! # Status
 //!
-//! This is a `0.2` release. The API may change between minor versions; see the
+//! This is a pre-1.0 release. The API may change between minor versions; see
 //! changelog for what did. The crate's simulations (`examples/` starting with
 //! `sim_`) are the evidence base for the theory's claims and are reported
 //! honestly, including where the claims do not hold.

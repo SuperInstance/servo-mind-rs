@@ -224,8 +224,9 @@ impl<P> Store<P> {
     ///
     /// Blind spots are listed in a deterministic order: active tiles by
     /// identifier, then scopes by identifier, then contested jobs by scope
-    /// and name. The list is recomputed on every call and costs time linear
-    /// in the number of active tiles plus scopes.
+    /// and name, then uncontested jobs by scope and name. The list is
+    /// recomputed on every call and costs time linear in the number of
+    /// active tiles plus scopes.
     #[must_use]
     pub fn blind_spots(&self) -> Vec<BlindSpot> {
         let retention = self.params().retention;

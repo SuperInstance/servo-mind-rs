@@ -173,9 +173,11 @@ assert!(store.params().retention < before, "a struggling store forgets faster");
 
 A store that only waits for outcomes learns unevenly: the tiles that happen
 to get used get refined, and the rest stay vague. [`Store::blind_spots`]
-lists where knowledge is weak, in three kinds: a tile whose interval is wide
-(a **boundary**), a scope with no active tiles (**coverage**), and a job with
-two or more active tiles the evidence has not separated (**consistency**).
+lists where knowledge is weak, in four kinds: a tile whose interval is wide
+(a **boundary**), a scope with no active tiles (**coverage**), a job with
+two or more active tiles the evidence has not separated (**consistency**),
+and a job with exactly one active tile, which has nothing to fall back on
+(an **uncontested** job).
 
 A [`Desire`] scores blind spots; [`Hunger`] is the built-in one. A
 [`Prober`] picks the highest-scoring blind spot, except that with probability
@@ -258,12 +260,14 @@ directory, `sync_all`, then a rename.
 
 ## Fleets
 
-[`Store::export`] packs a tile into a [`TileBundle`] with its record and its
-lineage, and [`Store::import`] offers a bundle to the gate of another
-store. A bundle that fills a vacancy is adopted with its record, so an
-agent starts from the finder's evidence instead of from nothing. A bundle
-that matches a tile the store already has changes nothing: a copy is not
-evidence. Copies keep the finder's lineage, which is what lets
+[`Store::export`] packs a tile into a [`TileBundle`] with its win and loss
+counts and its lineage, and [`Store::import`] offers a bundle to the gate of
+another store. A bundle that fills a vacancy is adopted, so an agent starts
+from the finder's record instead of from nothing. The bundle carries the raw
+counts, which never fade; the finder's *evaporated* evidence is not carried,
+so an imported tile starts with more evidence than the tile it came from. A
+bundle that matches a tile the store already has changes nothing: a copy is
+not evidence. Copies keep the finder's lineage, which is what lets
 [`Convergence`] count independent discoveries rather than copies. Every
 store in a fleet needs its own `node_id`.
 

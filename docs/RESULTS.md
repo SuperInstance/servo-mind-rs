@@ -101,10 +101,13 @@ after the inversion.
 | retention 0.900 | 85% | 85% | 78% | 1 |
 | servo, adaptive | 74% | 83% | 29% | 8 |
 
-**What it shows.** The 1% default is not special. On this world, 3%
-evaporation had the best overall success rate among the policies that kept
-more than one arm, and it recovered from the change better than the default
-(73% against 70%) while keeping half its arms. Faster forgetting also
+**What it shows.** The 1% default is not shown to be special. On this
+world, 3% evaporation had the best overall success rate among the policies
+that kept more than one arm, and it recovered from the change better than the
+default (73% against 70%) while keeping half its arms. Both gaps are a few
+points, below the ten-point band this page sets for reading a difference as
+a finding, so the honest reading is that 1% is not *established* as the
+right default — not that 3% is better. Faster forgetting also
 removes arms: retention of 0.97 ended with four of eight arms, 0.95 with
 two, and 0.90 with one. The 0.90 row looks best on paper, but a policy with
 one arm is not choosing: it kept the arm that happened to be the best after
@@ -246,7 +249,7 @@ requests in that phase against the fixed router's 91%.
 |---|---|
 | Measuring outcomes is what lets a system correct itself | Supported. Never measuring outcomes means never correcting. With per-tick evaporation, measuring alone corrects; the sweep clears the remains. |
 | The sweep matters | Supported, for a different reason than before: it removes tiles the evidence has turned against, so a retry starts clean. |
-| 1% evaporation is the right default | Not supported. 3% did better here and never forgetting was worst. The servo did not beat the default. |
+| 1% evaporation is the right default | Not established. 3% scored four points higher here, which is inside this page's own noise band, and never forgetting was clearly worst. The servo did not beat the default. |
 | Replicability across rooms inflates confidence in false signals | Supported for voting, and convergence avoids it. |
 | A 5:95 explorer ratio is optimal | Consistent with this world: small shares beat large ones, and 1% to 5% were best in the changing world. |
 

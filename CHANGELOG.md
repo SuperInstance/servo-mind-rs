@@ -26,12 +26,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`--fail-under-lines 70`; measured 87.73%), and a `cargo bench --no-run`
   gate. All CI actions are pinned to commit SHAs.
 - `CODEOWNERS` (`* @SuperInstance`).
+- A `package` CI job that runs `cargo publish --dry-run`, so the artifact
+  that would ship is gated, not only the source tree. The release workflow
+  refuses a tag that does not match the manifest version, asks for
+  `contents: read` alongside `id-token: write`, and every workflow defaults
+  to a read-only token.
 
 ### Fixed
 
 - Replaying a log whose `Admit` event cited a tile the store never held
   indexed past the end of the tile list and panicked; it now fails with
   `Error::Replay` naming the event, like the other five gates.
+- Replaying a log that cited a tile filling a different job or scope reached
+  a state the gate refuses to produce; replay now rejects it, so the log
+  cannot reach a state the public API could not have produced.
 - `Store::import` created the target rooms and registered the foreign agent
   before asking the gate; a rejected bundle left the store changed. The gate
   is now consulted first and a rejection leaves the store untouched.
@@ -51,13 +59,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `.gitignore` now ignores `target/` at any depth.
 - `docs/RELEASE.md` records that the `publish` environment exists but has no
   protection rules, and that trusted publishing is not configured yet.
+- Docs now say four kinds of blind spot (they listed three), the simulation
+  results no longer read a four-point gap as a finding, the bundle docs
+  state plainly that an imported tile starts with more evidence than its
+  source, and `SECURITY.md` states honestly what the property tests do and
+  do not cover.
 
 ## [0.2.1] - 2026-12-29
 
 ### Fixed
 
-- The quick start in `README.md` asked for `servo-mind = "0.1"`, which does not
-  resolve now that `0.2.0` is on crates.io. It asks for `"0.2"`.
+- The quick start in `README.md` asked for `servo-mind = "0.1"`, which never
+  resolved: `0.1.0` was never published to crates.io. It now asks for `"0.2"`.
 - `CHANGELOG.md` had lost the heading of the `0.1.0` section and carried two
   conflicting `[Unreleased]` link definitions.
 

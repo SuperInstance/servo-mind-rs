@@ -20,7 +20,7 @@
 //! away changes nothing at all: no room, no agent, no event.
 //!
 //! * **Vacancy, seed, or rediscovery:** the tile is admitted, and the
-//!   bundle's record is added to it. The result is
+//!   bundle's win and loss counts are added to it as fresh evidence. The result is
 //!   [`ImportOutcome::Adopted`].
 //! * **Restatement:** an active tile here already says exactly this. Nothing
 //!   changes. The result is [`ImportOutcome::Restated`]. A bundle's record
@@ -103,9 +103,13 @@ pub struct TileBundle<P> {
     pub node: u64,
     /// Where the knowledge came from. Carried through every copy.
     pub lineage: Lineage,
-    /// The tile's wins in its home store.
+    /// The tile's wins in its home store. These are the raw counts, which
+    /// never fade; the exporting tile's *evaporated* evidence is not
+    /// carried, so an imported tile starts with more evidence than the tile
+    /// it came from.
     pub wins: u64,
-    /// The tile's losses in its home store.
+    /// The tile's losses in its home store. The raw count, which never
+    /// fades. See [`wins`](Self::wins).
     pub losses: u64,
     /// Whether the tile was protected from the sweep.
     pub pinned: bool,

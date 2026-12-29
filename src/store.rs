@@ -1535,6 +1535,32 @@ impl<P: Clone + PartialEq> Store<P> {
         usize::try_from(id.get()).map_err(|_| "scope index out of range")
     }
 
+    /// Checks the tiles an admission cites: each must exist, be active, and
+    /// fill the same job and scope as the admission itself. These are the
+    /// rules the gate enforces on `supersedes`, restated here so a crafted
+    /// log cannot produce a state the public API refuses to produce.
+    fn check_citations(
+        &self,
+        job: &str,
+        scope: ScopeId,
+        supersedes: &[TileId],
+    ) -> core::result::Result<(), &'static str> {
+        for cited in supersedes {
+            let index = Self::tile_index(*cited)?;
+            if index >= self.tiles.len() {
+                return Err("unknown tile");
+            }
+            let tile = &self.tiles[index];
+            if !tile.is_active() {
+                return Err("cited tile is not active");
+            }
+            if tile.job != job || tile.scope != scope {
+                return Err("cited tile fills a different job or scope");
+            }
+        }
+        Ok(())
+    }
+
     /// Checks that `event` makes sense against the current state.
     ///
     /// Only [`replay`](Self::replay) needs this: events the store builds
@@ -1561,6 +1587,7 @@ impl<P: Clone + PartialEq> Store<P> {
                 }
             }
             Event::Admit {
+                job,
                 scope,
                 origin,
                 supersedes,
@@ -1568,15 +1595,7 @@ impl<P: Clone + PartialEq> Store<P> {
             } => {
                 self.scope_record(*scope).map_err(|_| "unknown scope")?;
                 self.agent_name(*origin).map_err(|_| "unknown agent")?;
-                for cited in supersedes {
-                    let index = Self::tile_index(*cited)?;
-                    if index >= self.tiles.len() {
-                        return Err("unknown tile");
-                    }
-                    if !self.tiles[index].is_active() {
-                        return Err("cited tile is not active");
-                    }
-                }
+                self.check_citations(job, *scope, supersedes)?;
             }
             Event::Outcome { tile, .. } => {
                 let index = Self::tile_index(*tile)?;
