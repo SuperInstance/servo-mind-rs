@@ -6,7 +6,11 @@ yanked = "deny"
 
 [licenses]
 version = 2
-# The crate itself is MIT. The rest are what the dev-dependencies pull in.
+# The crate itself is MIT. The rest are what the dev-dependencies pull in, plus
+# Unicode-3.0: the optional `serde` feature enables `serde_derive`, which reaches
+# `unicode-ident` through `syn`/`proc-macro2`, and that crate is
+# "(MIT OR Apache-2.0) AND Unicode-3.0". Without it the licenses check fails under
+# `--all-features`, which is what the cargo-deny action runs by default.
 allow = [
     "MIT",
     "Apache-2.0",
@@ -14,6 +18,7 @@ allow = [
     "BSD-2-Clause",
     "BSD-3-Clause",
     "CC0-1.0",
+    "Unicode-3.0",
 ]
 confidence-threshold = 0.8
 
