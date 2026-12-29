@@ -17,13 +17,18 @@
 //! | [`exchange`] | I2I tile protocol | [`TileBundle`], [`ImportOutcome`], [`export`](Store::export), [`import`](Store::import) |
 //! | [`clock`] | T dimension | [`Tick`], [`Stamp`] |
 //! | [`ids`] | addressing | [`TileId`], [`ScopeId`], [`AgentId`] |
+//! | [`log`] | the versioned event-log envelope | [`LogFile`], [`LOG_FORMAT_VERSION`] |
 //! | [`rng`] | bootstrap variation | [`Rng`] |
 //! | [`error`] | | [`Error`], [`Result`] |
 //!
 //! # Guarantees
 //!
 //! * **No panics on any input.** Every fallible operation returns a
-//!   [`Result`]. The crate contains no `unsafe` code and forbids it.
+//!   [`Result`]. The one exception is documented on
+//!   [`Store::advance`](crate::Store::advance), which panics on more than
+//!   [`MAX_ADVANCE_TICKS`] ticks rather than loop
+//!   forever; [`Store::try_advance`](crate::Store::try_advance) is the
+//!   fallible form. The crate contains no `unsafe` code and forbids it.
 //! * **Determinism.** A store's state is a pure function of its event log.
 //!   Iteration order is defined by identifiers, never by hashing, so the same
 //!   log produces the same store on every platform.
@@ -50,6 +55,7 @@ pub mod exchange;
 pub mod fleet;
 pub mod gate;
 pub mod ids;
+pub mod log;
 pub mod probe;
 pub mod rng;
 pub mod servo;
@@ -64,13 +70,16 @@ pub use crate::exchange::{ImportOutcome, TileBundle};
 pub use crate::fleet::{Convergence, ConvergenceReport};
 pub use crate::gate::{Admission, Path, Rejection};
 pub use crate::ids::{AgentId, Lineage, ScopeId, Subject, TileId};
+pub use crate::log::{LOG_FORMAT_VERSION, LogFile};
 pub use crate::probe::{BlindSpot, Desire, Hunger, Probe, ProbeTarget, Prober};
 pub use crate::rng::Rng;
 pub use crate::servo::{
     Adjustment, CycleReport, FeedbackProcessor, Gap, Param, Reason, Servo, Snapshot,
 };
 pub use crate::stats::{Beta, Confidence, Interval};
-pub use crate::store::{Checkpoint, Event, Outcome, Params, ScopeRecord, Store, Summary};
+pub use crate::store::{
+    Checkpoint, Event, MAX_ADVANCE_TICKS, Outcome, Params, ScopeRecord, Store, Summary,
+};
 pub use crate::sweep::SweepReport;
 pub use crate::tile::{Candidate, Cause, Status, Tile, TileKind};
 

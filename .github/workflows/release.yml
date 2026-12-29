@@ -14,8 +14,8 @@ jobs:
   publish:
     name: Publish to crates.io
     runs-on: ubuntu-latest
-    # Create an environment called "publish" in the repository settings and
-    # add the reviewers or protection rules you want there.
+    # The "publish" environment exists but has no protection rules yet, and
+    # trusted publishing is not configured on crates.io; see docs/RELEASE.md.
     environment: publish
     permissions:
       id-token: write

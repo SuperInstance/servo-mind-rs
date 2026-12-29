@@ -16,7 +16,9 @@ use crate::ids::{AgentId, ScopeId, TileId};
 ///   from a different store, or one that was never issued. The `Error` variants
 ///   below cover that case and malformed parameters or event logs.
 ///
-/// No public function panics on any input.
+/// No public function panics on any input, with one documented exception:
+/// [`Store::advance`](crate::Store::advance) panics above `MAX_ADVANCE_TICKS`;
+/// [`try_advance`](crate::Store::try_advance) is the fallible form.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]

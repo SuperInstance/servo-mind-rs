@@ -245,6 +245,14 @@ leaving a half-written one behind (write a temporary file beside the
 target, flush it, then rename it over the target), and keeping a backup,
 because a log that is written is a log that can be lost.
 
+The envelope matters too. [`LogFile`](crate::LogFile) wraps a log with the
+format version that wrote it, and [`LogFile::replay`](crate::LogFile::replay)
+refuses a version it does not understand, so a log written by a future or
+past build fails with one clear error instead of an opaque deserialization
+error halfway through a replay. Raw event arrays written before the envelope
+existed still replay with [`Store::replay`] if they contain only known
+events, but an envelope is what new code should write.
+
 `examples/persistence.rs` shows the pattern: a temporary file in the same
 directory, `sync_all`, then a rename.
 

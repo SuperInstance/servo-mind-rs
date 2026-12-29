@@ -3,9 +3,9 @@
 //! Run it with `cargo run --features serde --example persistence`.
 //!
 //! A store is its event log. With the `serde` feature every event serializes,
-//! so persisting a store is writing `Store::events` to a file, and loading it
-//! is `Store::replay`. The log is also the audit trail: it says which agent
-//! claimed what, when, and on what evidence.
+//! so persisting a store is writing a [`LogFile`] to a file, and loading it
+//! is replaying the envelope. The log is also the audit trail: it says which
+//! agent claimed what, when, and on what evidence.
 //!
 //! A long-lived store accumulates events, and most of them describe tiles
 //! that no longer matter. [`Store::compact`] replaces the log with the
@@ -24,7 +24,7 @@ use std::io::Write;
 use std::path::Path;
 use {criterion as _, proptest as _};
 
-use servo_mind::{Candidate, Event, Params, Rng, Servo, Store, TileId};
+use servo_mind::{Candidate, LogFile, Params, Rng, Servo, Store, TileId};
 
 /// Writes `text` to `path` so that a crash cannot leave half a log behind.
 ///
@@ -76,7 +76,8 @@ fn main() {
         }
     }
 
-    let text = serde_json::to_string_pretty(store.events()).expect("every event serializes");
+    let text =
+        serde_json::to_string_pretty(&LogFile::from_store(&store)).expect("every event serializes");
     write_atomically(&path, &text);
     let full = fs::metadata(&path).expect("written").len();
     println!(
@@ -87,8 +88,8 @@ fn main() {
 
     // Load it back the way a process would on start-up.
     let text = fs::read_to_string(&path).expect("the file is there");
-    let log: Vec<Event<String>> = serde_json::from_str(&text).expect("a well-formed log");
-    let loaded = Store::replay(&log).expect("a log this crate wrote replays");
+    let log: LogFile<String> = serde_json::from_str(&text).expect("a well-formed log");
+    let loaded = log.replay().expect("a log this crate wrote replays");
     assert_eq!(
         loaded.fingerprint(),
         store.fingerprint(),
@@ -97,7 +98,8 @@ fn main() {
 
     // Compaction: the same store in two events.
     let replaced = store.compact();
-    let text = serde_json::to_string_pretty(store.events()).expect("every event serializes");
+    let text =
+        serde_json::to_string_pretty(&LogFile::from_store(&store)).expect("every event serializes");
     write_atomically(&path, &text);
     let compact = fs::metadata(&path).expect("written").len();
     println!(
@@ -107,8 +109,8 @@ fn main() {
         compact * 100 / full
     );
     let text = fs::read_to_string(&path).expect("the file is there");
-    let log: Vec<Event<String>> = serde_json::from_str(&text).expect("a well-formed log");
-    let loaded = Store::replay(&log).expect("a checkpoint replays");
+    let log: LogFile<String> = serde_json::from_str(&text).expect("a well-formed log");
+    let loaded = log.replay().expect("a checkpoint replays");
     assert_eq!(
         loaded.fingerprint(),
         store.fingerprint(),

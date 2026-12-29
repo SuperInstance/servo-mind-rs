@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `LogFile`, a versioned envelope for the event log, and `LOG_FORMAT_VERSION`.
+  `LogFile::from_store` stamps the current format version; `LogFile::replay`
+  refuses a version this build does not understand with a clear `Error::Replay`
+  instead of an opaque deserialization failure. A truncated file yields an
+  error, never a panic. New `tests/log_format.rs` covers round-trips, version
+  mismatch, truncation, and replay of pre-envelope bare event arrays.
+- `Store::try_advance`, the fallible counterpart of `Store::advance`, and
+  `MAX_ADVANCE_TICKS` (1,000,000), the bound `advance` now enforces.
+- A `fuzz/` workspace of cargo-fuzz targets for replay, admit/record, and
+  export/import. It is a detached workspace and adds no dependency.
+- `scripts/check-version.sh` and a CI `version` job that tie `Cargo.toml`,
+  `CHANGELOG.md`, and `SECURITY.md` together; `rust-toolchain.toml` pins
+  stable, with the MSRV job pinning `+1.88.0` explicitly.
+- CI: a bare-metal `thumbv6m-none-eabi` build, a coverage gate
+  (`--fail-under-lines 70`; measured 87.73%), and a `cargo bench --no-run`
+  gate. All CI actions are pinned to commit SHAs.
+- `CODEOWNERS` (`* @SuperInstance`).
+
+### Fixed
+
+- Replaying a log whose `Admit` event cited a tile the store never held
+  indexed past the end of the tile list and panicked; it now fails with
+  `Error::Replay` naming the event, like the other five gates.
+- `Store::import` created the target rooms and registered the foreign agent
+  before asking the gate; a rejected bundle left the store changed. The gate
+  is now consulted first and a rejection leaves the store untouched.
+- The persistence example and the knowledge-cli template wrote the
+  log with a truncating write; both now write a temporary file beside the
+  target, `sync_all`, and rename atomically, and the overview documents the
+  caller-owns-durability contract.
+- The crate docs said "This is a `0.1` release" and `SECURITY.md` supported
+  only `0.1.x`, a version never published; both now say `0.2`.
+- `Store::advance` could loop without bound on a huge `ticks` argument; it is
+  bounded by `MAX_ADVANCE_TICKS` and panics immediately past it. Callers with
+  an unbounded count should use `try_advance`.
+
+### Changed
+
+- 655 committed build artifacts under `templates/*/target/` were untracked and
+  `.gitignore` now ignores `target/` at any depth.
+- `docs/RELEASE.md` records that the `publish` environment exists but has no
+  protection rules, and that trusted publishing is not configured yet.
+
 ## [0.2.1] - 2026-12-29
 
 ### Fixed
@@ -83,6 +128,9 @@ was found by one of the new examples, the tutorial, or the templates.
 
 ## [0.1.0]
 
+Never published to crates.io and never tagged; the section is kept for the
+record. The first published release is [0.2.0].
+
 ### Added
 
 - `Store`: an event-sourced, deterministic store of tiles with scopes and
@@ -105,5 +153,4 @@ was found by one of the new examples, the tutorial, or the templates.
 
 [Unreleased]: https://github.com/SuperInstance/servo-mind-rs/compare/v0.2.1...HEAD
 [0.2.1]: https://github.com/SuperInstance/servo-mind-rs/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/SuperInstance/servo-mind-rs/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/SuperInstance/servo-mind-rs/releases/tag/v0.1.0
+[0.2.0]: https://github.com/SuperInstance/servo-mind-rs/compare/af7defd...v0.2.0
