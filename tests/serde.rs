@@ -1,7 +1,9 @@
 //! The `serde` feature round-trips every public data type and every event.
+#![cfg_attr(not(feature = "serde"), allow(unused_crate_dependencies))]
 #![cfg(feature = "serde")]
-
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 use servo_mind::{Candidate, Confidence, Event, Params, Status, Store, TileId};
+use {criterion as _, proptest as _};
 
 fn round_trip<T: serde::Serialize + serde::de::DeserializeOwned + PartialEq + core::fmt::Debug>(
     value: &T,

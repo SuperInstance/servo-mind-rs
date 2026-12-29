@@ -4,7 +4,10 @@
 
 // Examples and benchmarks show the happy path: a failed expectation is the report.
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{Admission, Candidate, Params, Path, Store};
+use {criterion as _, proptest as _, serde_json as _};
 
 fn show(label: &str, verdict: &Admission) {
     match verdict.path() {

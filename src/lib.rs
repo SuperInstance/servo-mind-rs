@@ -40,6 +40,8 @@
 //! `sim_`) are the evidence base for the theory's claims and are reported
 //! honestly, including where the claims do not hold.
 
+#[cfg(test)]
+use {criterion as _, proptest as _, serde_json as _};
 extern crate alloc;
 
 pub mod clock;

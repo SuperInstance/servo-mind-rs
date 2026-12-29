@@ -5,7 +5,10 @@
     dead_code,
     missing_docs
 )]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{Candidate, FeedbackProcessor, Params, Rng, Servo, Store};
+use {criterion as _, proptest as _, serde_json as _};
 #[derive(Clone, Copy)]
 struct Recipe {
     text: &'static str,

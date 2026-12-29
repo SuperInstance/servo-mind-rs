@@ -3,10 +3,14 @@
 //! Each scenario is a deployment pattern from the tutorial, reduced to what
 //! a test can check.
 
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{
     Candidate, Convergence, FeedbackProcessor, ImportOutcome, Params, ProbeTarget, Rng, Servo,
     Store, TileId,
 };
+use {criterion as _, proptest as _, serde_json as _};
 
 /// The model's tile, re-admitted if the sweep has taken it.
 fn id(

@@ -4,7 +4,10 @@
 
 // Examples and benchmarks show the happy path: a failed expectation is the report.
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{AgentId, Convergence, Lineage, Subject};
+use {criterion as _, proptest as _, serde_json as _};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let subject = Subject::of("the shelf is at 40 fathoms");

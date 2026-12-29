@@ -1,6 +1,10 @@
 //! Blind spots, desires, and the prober's exploration.
 
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{BlindSpot, Candidate, Desire, Hunger, Params, ProbeTarget, Prober, Store};
+use {criterion as _, proptest as _, serde_json as _};
 
 fn fresh_store() -> Store<&'static str> {
     let mut store = Store::new(Params {

@@ -1,6 +1,10 @@
 //! Choosing a tile, addressing scopes by name, and configuring the servo.
 
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{Candidate, Confidence, FeedbackProcessor, Params, Rng, Servo, Store, TileId};
+use {criterion as _, proptest as _, serde_json as _};
 
 fn store(explore_rate: f64) -> Store<&'static str> {
     let mut store = Store::new(Params {

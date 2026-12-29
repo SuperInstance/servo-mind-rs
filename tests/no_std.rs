@@ -2,6 +2,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "serde")]
+use serde as _;
+use {criterion as _, proptest as _, serde_json as _};
 extern crate alloc;
 
 use servo_mind::{Candidate, Hunger, Params, Prober, Servo, Store};

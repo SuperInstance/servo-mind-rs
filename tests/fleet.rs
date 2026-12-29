@@ -1,6 +1,9 @@
 //! Convergence across a fleet versus counting copies.
 
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{AgentId, Convergence, Error, Lineage, Subject};
+use {criterion as _, proptest as _, serde_json as _};
 
 #[test]
 fn copies_are_not_independent() {

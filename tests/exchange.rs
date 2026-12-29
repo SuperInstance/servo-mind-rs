@@ -1,9 +1,13 @@
 //! Tile exchange between stores.
 
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{
     AgentId, Candidate, Convergence, ImportOutcome, Lineage, Params, Path, Rejection, Store,
     Subject, TileBundle,
 };
+use {criterion as _, proptest as _, serde_json as _};
 
 fn store(node: u64) -> Store<String> {
     Store::new(Params {

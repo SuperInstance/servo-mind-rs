@@ -1,6 +1,10 @@
 //! Behaviour of the gate, exercised through the public API.
 
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{Admission, Candidate, Cause, Error, Params, Path, Rejection, Status, Store};
+use {criterion as _, proptest as _, serde_json as _};
 
 fn store(seed_phase: usize) -> Store<&'static str> {
     Store::new(Params {

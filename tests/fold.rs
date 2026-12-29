@@ -1,6 +1,9 @@
 //! Room ↔ tile folding and lookup by job.
 
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{Candidate, Error, Params, Store, TileKind};
+use {criterion as _, proptest as _, serde_json as _};
 
 #[test]
 fn fold_creates_a_pinned_tile_in_the_parent_named_after_the_room() {

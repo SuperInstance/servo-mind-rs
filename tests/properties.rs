@@ -10,6 +10,9 @@
 #![allow(clippy::float_cmp)]
 
 use proptest::prelude::*;
+#[cfg(feature = "serde")]
+use serde as _;
+use {criterion as _, serde_json as _};
 
 use servo_mind::{
     Admission, Candidate, Cause, Confidence, Error, Event, Params, Servo, Stamp, Status, Store,

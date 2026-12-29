@@ -1,6 +1,10 @@
 //! The servo: epochs, the control law, and its bounds.
 
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{Candidate, FeedbackProcessor, Gap, Param, Reason, Servo, Snapshot, Store};
+use {criterion as _, proptest as _, serde_json as _};
 
 fn tile_of(store: &Store<&'static str>) -> servo_mind::TileId {
     store.active().next().expect("a tile").id()

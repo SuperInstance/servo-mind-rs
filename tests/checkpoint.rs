@@ -1,6 +1,10 @@
 //! Compaction: a checkpoint replaces the log without changing the store.
 
+#![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{Candidate, Event, Params, Status, Store, TileId};
+use {criterion as _, proptest as _, serde_json as _};
 
 fn exercised() -> Store<String> {
     let mut store = Store::new(Params {

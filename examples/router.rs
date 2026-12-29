@@ -35,9 +35,12 @@
 // Examples and benchmarks show the happy path: a failed expectation is the report.
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{
     AgentId, Candidate, FeedbackProcessor, Params, ProbeTarget, Rng, ScopeId, Servo, Store, Tile,
 };
+use {criterion as _, proptest as _, serde_json as _};
 
 /// The models on the catalog, most expensive first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

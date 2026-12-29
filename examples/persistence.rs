@@ -16,7 +16,10 @@
 // Examples and benchmarks show the happy path: a failed expectation is the report.
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
+#[cfg(feature = "serde")]
+use serde as _;
 use std::fs;
+use {criterion as _, proptest as _};
 
 use servo_mind::{Candidate, Event, Params, Rng, Servo, Store, TileId};
 

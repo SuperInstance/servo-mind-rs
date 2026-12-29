@@ -4,7 +4,10 @@
 
 // Examples and benchmarks show the happy path: a failed expectation is the report.
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+#[cfg(feature = "serde")]
+use serde as _;
 use servo_mind::{Candidate, Desire, Hunger, Params, Prober, Store};
+use {criterion as _, proptest as _, serde_json as _};
 
 /// A desire that only cares about rooms nobody has written in.
 struct CuriousAboutEmptyRooms;
